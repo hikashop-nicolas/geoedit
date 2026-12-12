@@ -2,6 +2,20 @@
 // its own. Detects the locale from the browser preferred-languages list (base language,
 // first match), English fallback. Adding a language = add a dict to LOCALES; hosts may
 // force one via setLocale().
+import nl from "./locales/nl";
+import sv from "./locales/sv";
+import nb from "./locales/nb";
+import da from "./locales/da";
+import uk from "./locales/uk";
+import cs from "./locales/cs";
+import sk from "./locales/sk";
+import bg from "./locales/bg";
+import sr from "./locales/sr";
+import hr from "./locales/hr";
+import he from "./locales/he";
+import ar from "./locales/ar";
+import fa from "./locales/fa";
+import zhTW from "./locales/zh-TW";
 
 type Dict = Record<string, string>;
 
@@ -629,14 +643,14 @@ const tr: Dict = {
   geomUnsupported: "Bu geometri {kind} tarafından desteklenmiyor.",
 };
 
-const LOCALES: Record<string, Dict> = { en, fr, ja, es, de, pt, ru, zh, it, pl, ko, tr };
+const LOCALES: Record<string, Dict> = { en, fr, ja, es, de, pt, ru, zh, it, pl, ko, tr, nl, sv, nb, da, uk, cs, sk, bg, sr, hr, he, ar, fa, "zh-TW": zhTW };
 
 let active: Dict | null = null;
 
 function detect(): Dict {
   const prefs = (typeof navigator !== "undefined" && navigator.languages) || ["en"];
   for (const tag of prefs) {
-    const base = tag.toLowerCase().split("-")[0]!;
+    const base = localeOf(tag);
     if (LOCALES[base]) return LOCALES[base]!;
   }
   return en;
@@ -644,7 +658,7 @@ function detect(): Dict {
 
 /** Force a locale (host escape hatch). Unknown codes fall back to English. */
 export function setLocale(code: string): void {
-  const base = code.toLowerCase().split("-")[0]!;
+  const base = localeOf(code);
   active = LOCALES[base] ?? en;
 }
 
@@ -653,4 +667,13 @@ export function t(key: string, params?: Record<string, string | number>): string
   let s = active[key] ?? en[key] ?? key;
   if (params) s = s.replace(/\{(\w+)\}/g, (_, k: string) => (k in params ? String(params[k]) : `{${k}}`));
   return s;
+}
+
+/** Dictionary code for a language tag: zh-TW/HK/MO/Hant is Traditional Chinese, no/nn Bokmål, iw Hebrew. */
+function localeOf(tag: string): string {
+  const parts = tag.toLowerCase().split("-");
+  const base = parts[0]!;
+  if (base === "zh" && parts.some((p) => p === "tw" || p === "hk" || p === "mo" || p === "hant")) return "zh-TW";
+  if (base === "no" || base === "nn") return "nb";
+  return base === "iw" ? "he" : base;
 }
