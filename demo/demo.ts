@@ -1,12 +1,14 @@
 import { initLocale, createGeoEditor, type GeoEditorHandle } from "../src/index";
 
-await initLocale();
+// Files can be picked while the language still loads, so opening waits for it, not the page.
+const language = initLocale();
 
 const editorEl = document.getElementById("editor")!;
 const fileInput = document.getElementById("file") as HTMLInputElement;
 let handle: GeoEditorHandle | null = null;
 
 async function open(file: File): Promise<void> {
+  await language;
   handle?.destroy();
   editorEl.textContent = "";
   const isBinary = /\.(kmz|zip|shp)$/i.test(file.name);
