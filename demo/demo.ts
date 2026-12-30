@@ -1,4 +1,6 @@
-import { createGeoEditor, type GeoEditorHandle } from "../src/index";
+import { initLocale, createGeoEditor, type GeoEditorHandle } from "../src/index";
+
+await initLocale();
 
 const editorEl = document.getElementById("editor")!;
 const fileInput = document.getElementById("file") as HTMLInputElement;
